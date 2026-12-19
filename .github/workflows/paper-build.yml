@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -21,9 +21,24 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Set up Gradle
+      - name: Set up Gradle 9.2.1
         uses: gradle/actions/setup-gradle@v4
-      - name: Build
+        with:
+          gradle-version: '9.2.1'
+      - name: Generate missing Gradle Wrapper
+        if: ${{ !hashFiles('gradle/wrapper/gradle-wrapper.jar') }}
+        run: gradle wrapper --gradle-version 9.2.1 --distribution-type bin
+      - name: Commit generated Gradle Wrapper
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/paper-26-3'
+        run: |
+          git add -f gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Add generated Gradle Wrapper 9.2.1'
+            git push
+          fi
+      - name: Build with Gradle Wrapper
         run: bash ./gradlew clean build --stacktrace
       - name: Upload plugin JAR
         if: success()
