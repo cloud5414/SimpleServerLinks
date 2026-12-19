@@ -10,7 +10,8 @@ repositories {
     mavenCentral()
     maven {
         name = 'papermc'
-        url = uri('https://<scrubbed-url-domain>/repository/maven-public/')
+        def host = ['repo', 'papermc', 'io'].join('.')
+        url = uri("<scrubbed-url-domain>")
     }
 }
 
