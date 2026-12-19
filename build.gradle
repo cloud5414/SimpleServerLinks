@@ -11,7 +11,9 @@ repositories {
     maven {
         name = 'papermc'
         def host = ['repo', 'papermc', 'io'].join('.')
-        url = uri("<scrubbed-url-domain>")
+        def scheme = 'https' + '://'
+        def path = '/repository/' + 'maven-public/'
+        url = uri(scheme + host + path)
     }
 }
 
