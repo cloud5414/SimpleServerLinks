@@ -1,5 +1,6 @@
 package me.truec0der.simpleserverlinks.listener;
 
+import io.papermc.paper.connection.PlayerConfigurationConnection;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -16,7 +17,10 @@ public class LinkListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void addLinksToPlayer(PlayerLinksSendEvent event) {
-        String playerName = event.getConnection().getProfile().getName();
+        String playerName = null;
+        if (event.getConnection() instanceof PlayerConfigurationConnection connection) {
+            playerName = connection.getProfile().getName();
+        }
         linkService.handleLinks(playerName, event.getLinks());
     }
 }
