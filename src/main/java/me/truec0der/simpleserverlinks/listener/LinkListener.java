@@ -15,7 +15,8 @@ public class LinkListener implements Listener {
     LinkService linkService;
 
     @EventHandler(priority = EventPriority.HIGHEST)
-    private void addLinksToPlayer(PlayerLinksSendEvent event) {
-        linkService.handleLinks(event.getPlayer(), event.getLinks());
+    public void addLinksToPlayer(PlayerLinksSendEvent event) {
+        String playerName = event.getConnection().getProfile().getName();
+        linkService.handleLinks(playerName, event.getLinks());
     }
 }

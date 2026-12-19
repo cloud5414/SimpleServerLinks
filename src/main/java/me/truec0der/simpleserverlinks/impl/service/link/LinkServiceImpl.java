@@ -7,12 +7,8 @@ import me.truec0der.simpleserverlinks.config.configs.MainConfig;
 import me.truec0der.simpleserverlinks.interfaces.service.link.LinkService;
 import me.truec0der.simpleserverlinks.util.MessageUtil;
 import org.bukkit.ServerLinks;
-import org.bukkit.entity.Player;
-
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,18 +18,19 @@ public class LinkServiceImpl implements LinkService {
     MainConfig mainConfig;
 
     @Override
-    public void handleLinks(Player player, ServerLinks serverLinks) {
-        if (!mainConfig.isAllowThirdParty()) serverLinks.getLinks().forEach(serverLinks::removeLink);
-
+    public void handleLinks(String playerName, ServerLinks serverLinks) {
+        if (!mainConfig.isAllowThirdParty()) {
+            for (ServerLinks.ServerLink link : List.copyOf(serverLinks.getLinks())) {
+                serverLinks.removeLink(link);
+            }
+        }
         if (mainConfig.isSendTypeLinksFirst() && mainConfig.isStatusLinksType())
             sendTypeLinks(mainConfig.getLinksType(), serverLinks);
-
-        if (mainConfig.isStatusLinksNickname() && hasPlayerLinks(player.getName())) {
-            sendPlayerLinks(getPlayerLinks(player.getName()), serverLinks);
+        if (playerName != null && mainConfig.isStatusLinksNickname() && hasPlayerLinks(playerName)) {
+            sendPlayerLinks(getPlayerLinks(playerName), serverLinks);
             sendTypeLinksIfNeeded(serverLinks);
             return;
         }
-
         if (mainConfig.isStatusLinksDefault()) {
             sendDefaultLinks(mainConfig.getLinksDefault(), serverLinks);
             sendTypeLinksIfNeeded(serverLinks);
@@ -50,9 +47,8 @@ public class LinkServiceImpl implements LinkService {
 
     public void sendDefaultLinks(List<Map<?, ?>> list, ServerLinks serverLinks) {
         list.forEach(link -> {
-            Map<?, ?> linkMap = link;
-            String name = (String) linkMap.get("name");
-            String url = (String) linkMap.get("url");
+            String name = (String) link.get("name");
+            String url = (String) link.get("url");
             try {
                 serverLinks.addLink(MessageUtil.serialize(name), new URI(url));
             } catch (URISyntaxException ignored) {
@@ -62,9 +58,8 @@ public class LinkServiceImpl implements LinkService {
 
     public void sendTypeLinks(List<Map<?, ?>> list, ServerLinks serverLinks) {
         list.forEach(link -> {
-            Map<?, ?> linkMap = link;
-            String type = (String) linkMap.get("type");
-            String url = (String) linkMap.get("url");
+            String type = (String) link.get("type");
+            String url = (String) link.get("url");
             try {
                 serverLinks.addLink(ServerLinks.Type.valueOf(type), new URI(url));
             } catch (URISyntaxException ignored) {
@@ -74,9 +69,9 @@ public class LinkServiceImpl implements LinkService {
 
     public void sendPlayerLinks(Map<?, ?> map, ServerLinks serverLinks) {
         map.forEach((key, value) -> {
-            List<?> linkList = (ArrayList<?>) value;
+            List<?> linkList = (List<?>) value;
             linkList.forEach(link -> {
-                Map<?, ?> linkMap = (HashMap<?, ?>) link;
+                Map<?, ?> linkMap = (Map<?, ?>) link;
                 String name = (String) linkMap.get("name");
                 String url = (String) linkMap.get("url");
                 try {
