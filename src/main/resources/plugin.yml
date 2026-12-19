@@ -1,10 +1,10 @@
 name: SimpleServerLinks
 version: '${version}'
 main: me.truec0der.simpleserverlinks.SimpleServerLinksPlugin
-api-version: '1.21'
+api-version: '26.3'
 load: STARTUP
 authors: [ TRUEC0DER ]
-website: https://github.com/TRUEC0DER
+website: https://<scrubbed-url-domain>/TRUEC0DER
 commands:
   simpleserverlinks:
     description: "Customize server links"
